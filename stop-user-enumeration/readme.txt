@@ -80,6 +80,8 @@ The following hooks and filters are available for developers:
 * `stop_user_enumeration_rest_stop_match` - Modify the pattern used to detect REST API user queries (default: `/users/i`)
 * `stop_user_enumeration_rest_allowed_match` - Add exceptions to the REST API blocking rules (default: `/simple-jwt-login/i`)
 * `stop_user_enumeration_ip` - Filter the detected IP address before logging or processing (useful for integration with CDNs or proxies)
+* `stop_user_enumeration_trusted_proxies` - Addresses or CIDR ranges of your own proxies or load balancers; for requests from these, the visitor address is taken from `X-Forwarded-For` (default: none)
+* `stop_user_enumeration_cloudflare_ranges` - The Cloudflare address ranges from which the `CF-Connecting-IP` header is used (default: Cloudflare's published list)
 * `stop_user_enumeration_should_block` - Determine if a request should be blocked based on IP or other conditions (return false to allow the request)
 
 **Actions:**
@@ -92,6 +94,8 @@ No, but fail2ban will allow you to block IP addresses at your VPS / Dedicated se
 An fail2ban config file, wordpress-userenum.conf is found in the plugin directory stop-user-enumeration/fail2ban/filter.d
 = What needs to go in the fail2ban jail.local?=
 An example jail.local is found in plugin directory stop-user-enumeration/fail2ban
+= I use fail2ban and my site is behind a proxy or load balancer =
+The plugin logs the address that connects to your server. Cloudflare is recognised automatically. For any other proxy or load balancer, add its addresses with the `stop_user_enumeration_trusted_proxies` filter, for example `add_filter( 'stop_user_enumeration_trusted_proxies', function () { return array( '10.0.0.0/8' ); } );`, so the visitor's own address is logged.
 = How can I report security bugs? =
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/stop-user-enumeration)
 
