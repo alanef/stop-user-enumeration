@@ -65,7 +65,7 @@ class Test_REST_API_Integration extends WP_UnitTestCase {
 	/**
 	 * Logged-out REST requests to the users route are refused, whatever the path encoding.
 	 */
-	public function test_url_encoded_bypass_blocked() {
+	public function test_blocks_logged_out_users_route_any_encoding() {
 		// Log out
 		wp_set_current_user( 0 );
 		
@@ -91,7 +91,7 @@ class Test_REST_API_Integration extends WP_UnitTestCase {
 	/**
 	 * Logged-out REST requests to the users route are refused, whatever the query string.
 	 */
-	public function test_query_parameter_bypass_blocked() {
+	public function test_blocks_logged_out_users_route_any_query() {
 		// Log out
 		wp_set_current_user( 0 );
 		

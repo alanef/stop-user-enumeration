@@ -60,7 +60,7 @@ class Test_REST_API_Security extends WP_UnitTestCase {
 	/**
 	 * Logged-out REST requests to the users routes are refused.
 	 */
-	public function test_url_encoded_path_cannot_bypass() {
+	public function test_rejects_logged_out_users_routes() {
 		// Ensure user is logged out
 		wp_set_current_user( 0 );
 		
@@ -86,7 +86,7 @@ class Test_REST_API_Security extends WP_UnitTestCase {
 	/**
 	 * Logged-out REST requests to the users route are refused, whatever the query string.
 	 */
-	public function test_simple_jwt_login_query_parameter_cannot_bypass() {
+	public function test_rejects_logged_out_users_route_any_query() {
 		// Ensure user is logged out
 		wp_set_current_user( 0 );
 		

@@ -15,8 +15,6 @@
             <!-- Either naming convention: tests/test-foo.php or tests/**/FooTest.php -->
             <directory prefix="test-" suffix=".php">./tests</directory>
             <directory suffix="Test.php">./tests</directory>
-            <exclude>./tests/manual-vulnerability-test.php</exclude>
-            <exclude>./tests/test-vulnerability-fixes.php</exclude>
         </testsuite>
     </testsuites>
     <coverage processUncoveredFiles="true">
