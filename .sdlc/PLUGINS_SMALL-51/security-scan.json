@@ -1,0 +1,41 @@
+{
+  "issue_id": "PLUGINS_SMALL-51",
+  "scan_date": "2026-12-08T14:40:00Z",
+  "scanned_by": "AI Assistant",
+  "commit_range": "d49a3a0..d49a3a0",
+  "files_analyzed": [
+    "stop-user-enumeration/includes/class-client-ip.php",
+    "stop-user-enumeration/frontend/class-frontend.php",
+    "stop-user-enumeration/readme.txt",
+    "stop-user-enumeration/changelog.txt",
+    "tests/test-client-ip.php"
+  ],
+  "findings": [
+    {
+      "severity": "Info",
+      "category": "A04 / resource use",
+      "file": "stop-user-enumeration/includes/class-client-ip.php:resolve",
+      "description": "The forwarded-address walk is linear in the header length times the number of configured ranges. It runs only for a configured trusted proxy and is bounded by the web server's header size limit.",
+      "recommendation": "None needed."
+    },
+    {
+      "severity": "Info",
+      "category": "Input validation",
+      "file": "stop-user-enumeration/includes/class-client-ip.php",
+      "description": "Every candidate address goes through FILTER_VALIDATE_IP before use. Filter results are cast to arrays, and non-string or malformed range entries are skipped. The log line still escapes the address.",
+      "recommendation": "None needed."
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 2,
+    "total": 2
+  },
+  "recommendation": "PASS",
+  "blocking_issues": [],
+  "instrument_control": "The address lookup as it stood before this change (FrontEnd::get_ip at 0f8debb), restored at the call site, makes test_frontend_uses_resolver_and_override_filter fail. The tests therefore detect the previous behaviour at the layer where the change landed.",
+  "notes": "Secrets: none. Dependencies: unchanged. Auth/authz: unchanged. composer check (PHPCompatibility 7.4 to 8.4, security sniffs): pass."
+}
