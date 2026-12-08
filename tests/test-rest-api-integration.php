@@ -63,8 +63,7 @@ class Test_REST_API_Integration extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that URL-encoded paths cannot bypass protection
-	 * This tests the main vulnerability fix
+	 * Logged-out REST requests to the users route are refused, whatever the path encoding.
 	 */
 	public function test_url_encoded_bypass_blocked() {
 		// Log out
@@ -90,7 +89,7 @@ class Test_REST_API_Integration extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that query parameters cannot bypass protection
+	 * Logged-out REST requests to the users route are refused, whatever the query string.
 	 */
 	public function test_query_parameter_bypass_blocked() {
 		// Log out

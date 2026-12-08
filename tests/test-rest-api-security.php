@@ -58,7 +58,7 @@ class Test_REST_API_Security extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that URL-encoded REST API path cannot bypass protection
+	 * Logged-out REST requests to the users routes are refused.
 	 */
 	public function test_url_encoded_path_cannot_bypass() {
 		// Ensure user is logged out
@@ -84,13 +84,13 @@ class Test_REST_API_Security extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Test that simple-jwt-login in query parameters cannot bypass protection
+	 * Logged-out REST requests to the users route are refused, whatever the query string.
 	 */
 	public function test_simple_jwt_login_query_parameter_cannot_bypass() {
 		// Ensure user is logged out
 		wp_set_current_user( 0 );
 		
-		// Create REST request with simple-jwt-login in query params (the vulnerability)
+		// Users route request carrying an arbitrary query parameter
 		$request = new WP_REST_Request( 'GET', '/wp/v2/users' );
 		$request->set_query_params( array( 'foo' => 'simple-jwt-login' ) );
 		$server = new WP_REST_Server();
@@ -98,7 +98,7 @@ class Test_REST_API_Security extends WP_UnitTestCase {
 		// Test the filter
 		$result = $this->frontend->only_allow_logged_in_rest_access_to_users( null, $server, $request );
 		
-		// Assert that access is STILL denied (query param should not bypass)
+		// Access is still refused
 		$this->assertInstanceOf( 'WP_Error', $result );
 		$this->assertEquals( 'rest_cannot_access', $result->get_error_code() );
 	}
