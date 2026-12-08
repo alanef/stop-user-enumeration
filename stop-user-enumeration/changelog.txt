@@ -1,5 +1,5 @@
 == Changelog ==
-= Unreleased =
+= 1.8.0 =
 * Security: improved security
 * Added: `stop_user_enumeration_trusted_proxies` and `stop_user_enumeration_cloudflare_ranges` filters to set which proxies the visitor address is taken from
 * Changed: The comment-author script now loads only on pages that show a comment form, instead of on every front-end page.
