@@ -12,5 +12,8 @@
     "tests": "./tests",
     "vendor": "./vendor",
     "phpunit.xml.dist": "./phpunit.xml.dist"
+  },
+  "lifecycleScripts": {
+    "afterStart": "bin/wp-env-rootless-acl.sh"
   }
 }
