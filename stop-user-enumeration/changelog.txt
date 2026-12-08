@@ -5,6 +5,7 @@
 * Changed: The comment-author script now loads only on pages that show a comment form, instead of on every front-end page.
 * Changed: The internal action that adds the settings page meta boxes is renamed from `settings_page_stop-user-enumeration_settings_page_boxes` to `stop_user_enumeration_settings_page_boxes`, so it carries the plugin prefix.
 * Changed: updated the bundled opt-in library to 1.3.3
+* Changed: tested up to WordPress 7.2
 
 = 1.7.10 =
 * Fixed: the settings notice could not be dismissed and kept coming back on every page load
