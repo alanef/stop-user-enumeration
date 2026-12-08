@@ -11,6 +11,7 @@
 namespace Stop_User_Enumeration\FrontEnd;
 
 use Stop_User_Enumeration\Includes\Core;
+use Stop_User_Enumeration\Includes\Client_IP;
 
 use WP_Error;
 use WP_REST_Server;
@@ -120,9 +121,6 @@ class FrontEnd {
 		// Get the IP address of the request
 		$ip = $this->get_ip();
 
-		// Allow filtering of the IP address for integration with external services
-		$ip = apply_filters( 'stop_user_enumeration_ip', $ip );
-
 		// Check if the IP address is valid and logging is enabled in the plugin options
 		if ( false !== $ip && 'on' === Core::sue_get_option( 'log_auth', 'off' ) ) {
 
@@ -150,40 +148,15 @@ class FrontEnd {
 	/**
 	 * Retrieves the IP address of the client making the request.
 	 *
-	 * This method checks various server variables to determine the client's IP address.
-	 * It checks for the presence of Cloudflare, client, and forwarded IP addresses,
-	 * and falls back to the remote address if none of the others are set.
+	 * See Client_IP for how proxies are handled. The stop_user_enumeration_ip
+	 * filter can override the result.
 	 *
 	 * @return string|false The client's IP address if found, or false if not found.
 	 */
 	private function get_ip() {
-		$ipaddress = false;
-		if ( isset( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- not form input
-			$ipaddress = filter_var( $_SERVER['HTTP_CF_CONNECTING_IP'], FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- not form input
-			$ipaddress = filter_var( $_SERVER['HTTP_CLIENT_IP'], FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			// X-Forwarded-For can contain multiple IPs, take the first one
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- not form input, will be validated
-			$ips = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
-			$ipaddress = filter_var( trim( $ips[0] ), FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_X_FORWARDED'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- not form input
-			$ipaddress = filter_var( $_SERVER['HTTP_X_FORWARDED'], FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_FORWARDED_FOR'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- not form input
-			$ipaddress = filter_var( $_SERVER['HTTP_FORWARDED_FOR'], FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['HTTP_FORWARDED'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- not form input
-			$ipaddress = filter_var( $_SERVER['HTTP_FORWARDED'], FILTER_VALIDATE_IP );
-		} elseif ( isset( $_SERVER['REMOTE_ADDR'] ) ) {
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- not form input
-			$ipaddress = filter_var( $_SERVER['REMOTE_ADDR'], FILTER_VALIDATE_IP );
-		}
+		$ipaddress = Client_IP::resolve( $_SERVER );
 
-		return $ipaddress;
+		return apply_filters( 'stop_user_enumeration_ip', $ipaddress );
 	}
 
 	/**
