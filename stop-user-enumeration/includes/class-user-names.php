@@ -102,6 +102,7 @@ class User_Names {
 		$login = $data['user_login'];
 		if ( Username_Exposure::exposes_login( $data['display_name'], $login ) ) {
 			// Core has already sanitised display_name; ours is built later from raw input, so filter it the same way.
+			// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core's own filters, applied as core does.
 			$data['display_name'] = apply_filters(
 				'pre_user_display_name',
 				Username_Exposure::display_name_for(
@@ -110,6 +111,7 @@ class User_Names {
 					$login
 				)
 			);
+			// phpcs:enable
 		}
 		if ( self::change_slug_on_create() && Username_Exposure::reveals( $data['user_nicename'], $login, $data['user_email'] ) ) {
 			$data['user_nicename'] = Username_Exposure::new_slug( $data['display_name'], $login, $data['user_email'] );
