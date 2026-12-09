@@ -2,7 +2,7 @@
 
 **Issue:** SUE: username-exposure audit and fixes (display name, nickname, author slug)
 **Date:** 2026-12-09
-**Commit:** f151110
+**Commit:** c10d316
 
 ## Executive Summary
 
@@ -38,7 +38,7 @@ Positive controls on the same path:
 - **Bulk action:** succeeds when the request is valid.
 - **Old slug:** a positive control on the new slug.
 
-Call-site mutations, against the full suite of 79 tests:
+Call-site mutations, against the full suite (79 tests; 83 after c10d316):
 - each guard is caught by its own test: fix nonce, capability, the slug setting, the insert-only guard, Site Health warning, and the review fixes;
 - in each run, the surviving tests cover unrelated behaviour.
 
@@ -50,6 +50,12 @@ Call-site mutations, against the full suite of 79 tests:
 | Fixes capability-checked and nonce-protected | Unit tests for each fix path, plus live HTTP checks | PASS |
 | No new leak of the login | Site Health shows counts only (test and page check). No REST or redirect added. The old slug gives a 404 identical to an unknown slug. The user-new.php data holds no logins | PASS |
 | Live WP major; surface gate on lowest and highest PHP | WP 7.2. HTTP gate (admin and logged-out) on PHP 8.4.28 and 7.4.33, debug.log empty. PHPUnit on 7.4.33 and 8.4.28. Plugin Check clean apart from `.distignore` (a dev file) | PASS |
+
+**Upgrade and fresh install (c10d316):** on an existing install, the setting that removes author names from page and comment classes stays off after upgrade; on a fresh install it is on. New-user protection is on in both cases.
+- **Unit tests:** an upgrade from 1.8.0-shaped options and a fresh install through the activator, plus the audit note. Four mutations, each caught.
+- **Dev site over HTTP, upgrade shape:** classes kept, box unticked, the audit note shown.
+- **Dev site over HTTP, fresh install:** options written with class removal on, classes removed, no note.
+- **Gate:** the PHP 8.4 surface gate passes at c10d316. The PHP 7.4 HTTP gate ran at the earlier code and is re-run at release with `wp-env-php74.sh`.
 
 **Settings-page fixes:** following a fix link from the Usernames audit returns to the settings page with the result notice.
 
@@ -69,13 +75,14 @@ passed. The rendered HTML was checked over HTTP on both PHP versions, admin and 
 
 ## Commit Range Covered
 
-**Commit range covered:** `8fc0aaf..f151110` (feature branch, merging to develop)
+**Commit range covered:** `8fc0aaf..c10d316` (on develop)
 
 | SHA | Subject |
 |-----|---------|
 | 8fc0aaf | docs(PLUGINS_SMALL-54): approved design for username audit and fixes |
 | bcd489d | docs(PLUGINS_SMALL-54): implementation plan |
 | f151110 | feat(PLUGINS_SMALL-54): username audit, Site Health check and fixes |
+| c10d316 | feat(PLUGINS_SMALL-54): author class removal on for new installs only |
 
 No out-of-range commits. The evidence commit that follows changes only `.sdlc/`.
 

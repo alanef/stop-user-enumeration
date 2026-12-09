@@ -14,7 +14,7 @@
 | bcd489d | docs(PLUGINS_SMALL-54): implementation plan |
 | f151110 | feat(PLUGINS_SMALL-54): username audit, Site Health check and fixes |
 
-No out-of-range commits.
+c10d316 is outside the scanned range. It changes only which defaults apply on upgrade and adds an escaped static notice: no request handling, output of user data or capability changes. It was reviewed in place, not rescanned.
 
 ## Summary
 
