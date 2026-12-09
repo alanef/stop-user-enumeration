@@ -371,4 +371,63 @@ class Test_User_Names extends WP_UnitTestCase {
 		$this->assertSame( '', $this->settings_notice_html( 'dashboard', array( 'sue_fixed' => 'name' ) ) );
 		$this->assertSame( '', $this->settings_notice_html( 'settings_page_stop-user-enumeration', array() ) );
 	}
+
+	/* Upgrade and fresh install ----------------------------------------------- */
+
+	private function options_from_1_8_0() {
+		update_option(
+			'stop-user-enumeration',
+			array(
+				'stop_rest_user' => 'on',
+				'stop_sitemap'   => 'on',
+				'stop_oembed'    => 'on',
+				'log_auth'       => 'on',
+				'comment_jquery' => 'on',
+			)
+		);
+	}
+
+	public function test_upgrade_from_1_8_0_keeps_author_classes_and_protects_new_users() {
+		$this->options_from_1_8_0();
+		$this->assertFalse( User_Names::enabled( 'strip_author_classes' ) );
+		$this->assertTrue( User_Names::enabled( 'new_user_hide_login' ) );
+		$this->assertFalse( User_Names::enabled( 'allow_slug_change' ) );
+
+		$this->set_permalink_structure( '/%postname%/' );
+		$user = $this->insert( 'k7walrus', array( 'role' => 'author' ) );
+		$this->assertSame( array(), Username_Exposure::user_exposure( $user ), 'new users are still protected after upgrade' );
+		self::factory()->post->create( array( 'post_author' => $user->ID ) );
+		$this->go_to( get_author_posts_url( $user->ID ) );
+		$classes = get_body_class();
+		$this->assertContains( 'author-' . sanitize_html_class( $user->user_nicename, $user->ID ), $classes );
+		$this->assertContains( 'author-' . $user->ID, $classes );
+	}
+
+	public function test_fresh_install_strips_author_classes() {
+		delete_option( 'stop-user-enumeration' );
+		\Stop_User_Enumeration\Includes\Activator::activate();
+		$opts = get_option( 'stop-user-enumeration' );
+		$this->assertSame( 'on', $opts['strip_author_classes'] );
+		$this->assertSame( 'on', $opts['new_user_hide_login'] );
+		$this->assertSame( 'off', $opts['allow_slug_change'] );
+		$this->assertTrue( User_Names::enabled( 'strip_author_classes' ) );
+	}
+
+	private function usernames_box_html() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$settings = new \Stop_User_Enumeration\Admin\Admin_Settings( 'stop-user-enumeration', '1.9.0' );
+		ob_start();
+		$settings->meta_box_usernames();
+
+		return ob_get_clean();
+	}
+
+	public function test_usernames_box_points_to_class_setting_when_off() {
+		$this->options_from_1_8_0();
+		$this->assertStringContainsString( 'Remove author names from page classes', $this->usernames_box_html() );
+	}
+
+	public function test_usernames_box_quiet_about_classes_when_on() {
+		$this->assertStringNotContainsString( 'Remove author names from page classes', $this->usernames_box_html() );
+	}
 }

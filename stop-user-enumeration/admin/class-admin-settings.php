@@ -206,7 +206,7 @@ class Admin_Settings extends Admin_Pages {
 		if ( ! isset( $options['comment_jquery'] ) ) {
 			$options['comment_jquery'] = 'off';
 		}
-		foreach ( User_Names::DEFAULTS as $key => $default ) {
+		foreach ( User_Names::UPGRADE_DEFAULTS as $key => $default ) {
 			if ( ! isset( $options[ $key ] ) ) {
 				$options[ $key ] = $default; // Sites upgraded from older versions.
 			}
@@ -338,6 +338,9 @@ class Admin_Settings extends Admin_Pages {
 	public function meta_box_usernames() {
 		if ( ! current_user_can( 'list_users' ) ) {
 			return;
+		}
+		if ( ! User_Names::enabled( 'strip_author_classes' ) ) {
+			echo '<p>' . esc_html__( 'Author pages and comments still carry the author URL name in their HTML classes. To remove it, tick "Remove author names from page classes" in Options.', 'stop-user-enumeration' ) . '</p>';
 		}
 		$scan       = Username_Exposure::scan();
 		$slug_on    = User_Names::enabled( 'allow_slug_change' );

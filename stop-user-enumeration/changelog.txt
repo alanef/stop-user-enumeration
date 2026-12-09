@@ -6,7 +6,7 @@
 * Added: optional author URL changes, per user or in bulk from the Users screen, off by default; old author page addresses stop working
 * Added: a warning on Add New User when the username is easy to guess
 * Changed: new users no longer get a display name or author URL based on their username
-* Changed: author names are removed from page and comment HTML classes; a setting turns this off for themes that use them
+* Changed: author names can be removed from page and comment HTML classes (on for new installs; existing sites can turn it on in settings)
 * Added: `stop_user_enumeration_obvious_logins`, `stop_user_enumeration_user_exposure` and `stop_user_enumeration_change_slug_on_create` filters and the `stop_user_enumeration_author_slug_changed` action
 
 = 1.8.0 =

@@ -43,7 +43,7 @@ Tested on PHP 8.4
 * Optionally removes numbers from comment authors
 * Lists users whose display name, nickname or author URL shows their username, with one-click fixes, and adds a Site Health check
 * Gives new users a display name and author URL that do not show their username
-* Removes author names from page and comment HTML classes
+* Can remove author names from page and comment HTML classes (on for new installs; existing sites can turn it on in settings)
 * Warns when a new username is easy to guess
 
 == Installation ==

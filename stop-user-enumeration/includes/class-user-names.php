@@ -12,7 +12,7 @@ namespace Stop_User_Enumeration\Includes;
 
 class User_Names {
 
-	/** Defaults for the settings this class reads. */
+	/** Defaults written on a fresh install (and by Reset). */
 	const DEFAULTS = array(
 		'new_user_hide_login'  => 'on',
 		'strip_author_classes' => 'on',
@@ -20,14 +20,24 @@ class User_Names {
 	);
 
 	/**
-	 * Is a setting on? Missing keys (sites upgraded from older versions) use DEFAULTS.
+	 * Values for keys missing from an existing install's settings (upgraded from 1.8.x or earlier).
+	 * Classes stay as they were, so a theme that styles them does not change without the owner choosing it.
+	 */
+	const UPGRADE_DEFAULTS = array(
+		'new_user_hide_login'  => 'on',
+		'strip_author_classes' => 'off',
+		'allow_slug_change'    => 'off',
+	);
+
+	/**
+	 * Is a setting on? Missing keys mean an upgraded site, so they use UPGRADE_DEFAULTS.
 	 *
 	 * @param string $key Setting key.
 	 *
 	 * @return bool
 	 */
 	public static function enabled( $key ) {
-		return 'on' === Core::sue_get_option( $key, self::DEFAULTS[ $key ] );
+		return 'on' === Core::sue_get_option( $key, self::UPGRADE_DEFAULTS[ $key ] );
 	}
 
 	/**
