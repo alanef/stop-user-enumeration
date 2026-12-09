@@ -41,6 +41,10 @@ Tested on PHP 8.4
 * Optionally removes author sitemap
 * Optionally removes author from OEMBED
 * Optionally removes numbers from comment authors
+* Lists users whose display name, nickname or author URL shows their username, with one-click fixes, and adds a Site Health check
+* Gives new users a display name and author URL that do not show their username
+* Removes author names from page and comment HTML classes
+* Warns when a new username is easy to guess
 
 == Installation ==
 
@@ -58,13 +62,15 @@ Either using the dashboard 'Add Plugin' feature to find, install and activate th
 = It doesn't seem to work! ==
 Are you logged in?  This plugin won't do anything for logged in users, it only works when you are logged out. This is the way it is designed. A common mistake is to install the plugin and test it, while still logged in as admin.
 = My username still seems to be leaked! ==
-Themes and xml feeds will include your user 'Display Name'. If you do not specify any name details or nick name, the 'Display Name' will default to your user login name. Make sure your Display Name is always set NOT to your user name or it will be leaked in multiple places.
+Themes and xml feeds will include your user 'Display Name'. If you do not specify any name details or nick name, the 'Display Name' will default to your user login name. Make sure your Display Name is always set NOT to your user name or it will be leaked in multiple places. The Usernames section in the settings lists users whose display name, nickname or author URL shows their username, with one-click fixes. The author URL is part of the address of the author's archive page; changing it is off by default because links to the old address stop working, with no redirect.
+= Does it change my existing users? =
+No. Existing users are only changed when you use a fix from the Usernames section, the user profile notice or the Users bulk action. New users get a display name and author URL that do not show their username; untick "Hide usernames of new users" to keep the WordPress default.
 = Are there any settings? =
 Yes, but the default ones are fine for most cases
 = This doesn't work with PHP 5.6 or  7.1 ! =
 This plugin does not support PHP less than 7.4. You really need to sort out your hosting, running version of software way past its supported end of life is a security risk.
 = Will it work on Multisite? =
-Yes
+Yes. Users are shared across the network, so changing a user's display name or author URL from one site changes it on every site. The Usernames audit lists the current site's users.
 = Why don't I just block with .htaccess =
 A .htaccess solution is insufficient for several reasons, but most published posts on the subject do not cover POST blocking, REST API blocking and inadvertently block admin users access. And don't log the IP to a firewall, the major benefit!
 = Does it break anything? =
@@ -83,9 +89,13 @@ The following hooks and filters are available for developers:
 * `stop_user_enumeration_trusted_proxies` - Addresses or CIDR ranges of your own proxies or load balancers; for requests from these, the visitor address is taken from `X-Forwarded-For` (default: none)
 * `stop_user_enumeration_cloudflare_ranges` - The Cloudflare address ranges from which the `CF-Connecting-IP` header is used (default: Cloudflare's published list)
 * `stop_user_enumeration_should_block` - Determine if a request should be blocked based on IP or other conditions (return false to allow the request)
+* `stop_user_enumeration_obvious_logins` - The list of easy-to-guess usernames (default: admin, administrator, root, webmaster, wordpress, the site title and the site's domain names)
+* `stop_user_enumeration_user_exposure` - Which of a user's display name, nickname and author URL count as showing their username
+* `stop_user_enumeration_change_slug_on_create` - Return false to keep the WordPress author URL for new users (display names are still protected)
 
 **Actions:**
 * `stop_user_enumeration_attempt` - Triggered when user enumeration attempt is detected and logged (passes the IP address as parameter)
+* `stop_user_enumeration_author_slug_changed` - Fires after a user's author URL is changed (passes the user ID)
 
 These hooks enable add-on features like limit login attempts, block lists, WAF notifications, and integration with external services like Cloudflare.
 = Do I need fail2ban for this to work? =

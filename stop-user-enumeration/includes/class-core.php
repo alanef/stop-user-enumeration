@@ -164,6 +164,25 @@ class Core {
 			$this->loader->add_filter( 'oembed_response_data', $plugin_public, 'remove_author_url_from_oembed', 10, 1 );
 		}
 
+		// Usernames in public names, author URLs and classes. Each method checks its own setting.
+		$names = new User_Names();
+		$this->loader->add_filter( 'wp_pre_insert_user_data', $names, 'filter_new_user_data', 10, 4 );
+		$this->loader->add_filter( 'insert_user_meta', $names, 'filter_new_user_meta', 10, 3 );
+		$this->loader->add_filter( 'body_class', $names, 'filter_body_class', 20, 1 );
+		$this->loader->add_filter( 'comment_class', $names, 'filter_comment_class', 20, 4 );
+		$this->loader->add_filter( 'site_status_tests', $names, 'add_site_health_test', 10, 1 );
+		if ( is_admin() ) {
+			$this->loader->add_action( 'admin_post_sue_fix_user', $names, 'handle_fix_request' );
+			$this->loader->add_action( 'admin_notices', $names, 'profile_notice' );
+			$this->loader->add_action( 'admin_notices', $names, 'bulk_notice' );
+			$this->loader->add_action( 'admin_notices', $names, 'settings_notice' );
+			$this->loader->add_action( 'admin_notices', $names, 'new_user_notice' );
+			$this->loader->add_filter( 'bulk_actions-users', $names, 'add_bulk_action', 10, 1 );
+			$this->loader->add_filter( 'handle_bulk_actions-users', $names, 'handle_bulk_action', 10, 3 );
+			$this->loader->add_action( 'admin_enqueue_scripts', $names, 'enqueue_user_new', 10, 1 );
+			$this->loader->add_action( 'user_register', $names, 'after_user_register', 10, 1 );
+		}
+
 
 	}
 

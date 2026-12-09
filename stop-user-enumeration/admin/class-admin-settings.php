@@ -8,6 +8,9 @@
 
 namespace Stop_User_Enumeration\Admin;
 
+use Stop_User_Enumeration\Includes\User_Names;
+use Stop_User_Enumeration\Includes\Username_Exposure;
+
 
 
 /**
@@ -78,7 +81,7 @@ class Admin_Settings extends Admin_Pages {
 					'stop_oembed'    => 'on',
 					'log_auth'       => 'on',
 					'comment_jquery' => 'on',
-				);
+				) + User_Names::DEFAULTS;
 			default:
 				return false;
 		}
@@ -101,6 +104,16 @@ class Admin_Settings extends Admin_Pages {
 			'normal',                 /* Context */
 			'default'                 /* Priority */
 		);
+		if ( current_user_can( 'list_users' ) ) {
+			add_meta_box(
+				'settings-3',
+				__( 'Usernames', 'stop-user-enumeration' ),
+				array( $this, 'meta_box_usernames' ),
+				$this->settings_page_id,
+				'normal',
+				'default'
+			);
+		}
 	}
 
 
@@ -166,6 +179,9 @@ class Admin_Settings extends Admin_Pages {
 		if ( ! isset( $settings['comment_jquery'] ) ) {
 			$settings['comment_jquery'] = 'off';  // always set checkboxes if they dont exist
 		}
+		foreach ( array_keys( User_Names::DEFAULTS ) as $key ) {
+			$settings[ $key ] = ( isset( $settings[ $key ] ) && 'on' === $settings[ $key ] ) ? 'on' : 'off';
+		}
 
 		return $settings;
 	}
@@ -189,6 +205,11 @@ class Admin_Settings extends Admin_Pages {
 		}
 		if ( ! isset( $options['comment_jquery'] ) ) {
 			$options['comment_jquery'] = 'off';
+		}
+		foreach ( User_Names::DEFAULTS as $key => $default ) {
+			if ( ! isset( $options[ $key ] ) ) {
+				$options[ $key ] = $default; // Sites upgraded from older versions.
+			}
 		}
 		?>
         <table class="form-table">
@@ -269,10 +290,106 @@ class Admin_Settings extends Admin_Pages {
                     </label>
                 </td>
             </tr>
+            <?php
+			$sue_rows = array(
+				'new_user_hide_login'  => array(
+					__( 'Hide usernames of new users', 'stop-user-enumeration' ),
+					__( 'New users get a display name, nickname and author URL that do not show their username: first and last name when that is safe, otherwise "Author". Existing users are not changed.', 'stop-user-enumeration' ),
+				),
+				'strip_author_classes' => array(
+					__( 'Remove author names from page classes', 'stop-user-enumeration' ),
+					__( 'WordPress adds the author URL name to the page and comment HTML classes. Tick to remove those classes. Untick only if your theme styles them.', 'stop-user-enumeration' ),
+				),
+				'allow_slug_change'    => array(
+					__( 'Allow author URL changes', 'stop-user-enumeration' ),
+					__( 'Shows "Change author URL" for users whose author page address contains their username, and a bulk action on the Users screen. Warning: links to the old author page will stop working and search engines will drop the old address. There is no redirect from the old address.', 'stop-user-enumeration' ),
+				),
+			);
+			$sue_alt  = false;
+			foreach ( $sue_rows as $sue_key => $sue_text ) {
+				$sue_alt = ! $sue_alt;
+				?>
+            <tr<?php echo $sue_alt ? ' class="alternate"' : ''; ?>>
+                <th scope="row"><?php echo esc_html( $sue_text[0] ); ?></th>
+                <td>
+                    <label for="stop-user-enumeration[<?php echo esc_attr( $sue_key ); ?>]"><input type="checkbox"
+                                name="stop-user-enumeration[<?php echo esc_attr( $sue_key ); ?>]"
+                                id="stop-user-enumeration[<?php echo esc_attr( $sue_key ); ?>]"
+                                value="on"
+							<?php checked( 'on', $options[ $sue_key ] ); ?>>
+						<?php echo esc_html( $sue_text[1] ); ?>
+                    </label>
+                </td>
+            </tr>
+				<?php
+			}
+			?>
             </tbody>
         </table>
 		<?php
 	}
 
-}
+	/**
+	 * Users whose public names show their username, or whose username is easy to guess.
+	 * Links only: this box sits inside the settings form.
+	 *
+	 * @return void
+	 */
+	public function meta_box_usernames() {
+		if ( ! current_user_can( 'list_users' ) ) {
+			return;
+		}
+		$scan       = Username_Exposure::scan();
+		$slug_on    = User_Names::enabled( 'allow_slug_change' );
+		$field_text = array(
+			'display_name'  => __( 'display name', 'stop-user-enumeration' ),
+			'nickname'      => __( 'nickname', 'stop-user-enumeration' ),
+			'user_nicename' => __( 'author URL', 'stop-user-enumeration' ),
+		);
+		if ( ! $scan['rows'] ) {
+			echo '<p>' . esc_html__( 'No user has a display name, nickname or author URL that shows their username, and no username is easy to guess.', 'stop-user-enumeration' ) . '</p>';
+		} else {
+			echo '<p>' . esc_html__( 'These users show their username publicly, or have a username that is easy to guess. Usernames cannot be changed, but names and author URLs can.', 'stop-user-enumeration' ) . '</p>';
+			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Username', 'stop-user-enumeration' ) . '</th><th>' . esc_html__( 'Shown in', 'stop-user-enumeration' ) . '</th><th>' . esc_html__( 'Easy to guess', 'stop-user-enumeration' ) . '</th><th>' . esc_html__( 'Actions', 'stop-user-enumeration' ) . '</th></tr></thead><tbody>';
+			foreach ( $scan['rows'] as $row ) {
+				$user  = $row['user'];
+				$shown = array();
+				foreach ( $row['exposed'] as $field ) {
+					$shown[] = $field_text[ $field ];
+				}
+				$links = array();
+				if ( current_user_can( 'edit_user', $user->ID ) ) {
+					$links[] = '<a href="' . esc_url( get_edit_user_link( $user->ID ) ) . '">' . esc_html__( 'Edit user', 'stop-user-enumeration' ) . '</a>';
+					if ( array_intersect( $row['exposed'], array( 'display_name', 'nickname' ) ) ) {
+						$links[] = '<a href="' . esc_url( User_Names::fix_url( $user->ID, 'name' ) ) . '">' . esc_html__( 'Change display name', 'stop-user-enumeration' ) . '</a>';
+					}
+					if ( $slug_on && in_array( 'user_nicename', $row['exposed'], true ) ) {
+						$links[] = '<a href="' . esc_url( User_Names::fix_url( $user->ID, 'slug' ) ) . '" onclick="return confirm(\'' . esc_js( User_Names::slug_warning() ) . '\');">' . esc_html__( 'Change author URL', 'stop-user-enumeration' ) . '</a>';
+					}
+				}
+				echo '<tr><td>' . esc_html( $user->user_login ) . '</td><td>' . esc_html( implode( ', ', $shown ) ) . '</td><td>' . ( $row['obvious'] ? esc_html__( 'Yes', 'stop-user-enumeration' ) : '' ) . '</td><td>';
+				// Each link is built from esc_url, esc_js and esc_html above; kses would strip the confirm.
+				echo implode( ' | ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				echo '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+		if ( $scan['checked'] < $scan['total'] ) {
+			echo '<p>' . esc_html(
+				sprintf(
+					/* translators: 1: users checked, 2: total users */
+					__( 'Checked %1$d of %2$d users, administrators, editors and authors first.', 'stop-user-enumeration' ),
+					$scan['checked'],
+					$scan['total']
+				)
+			) . '</p>';
+		}
+		if ( ! $slug_on ) {
+			echo '<p>' . esc_html__( 'To change author URLs, tick "Allow author URL changes" in Options.', 'stop-user-enumeration' ) . '</p>';
+		}
+		if ( Username_Exposure::community_plugins_active() && ! User_Names::change_slug_on_create() ) {
+			echo '<p>' . esc_html__( 'BuddyPress or bbPress is active, so new users keep the author URL WordPress gives them. Their display names are still protected.', 'stop-user-enumeration' ) . '</p>';
+		}
+	}
 
+}
