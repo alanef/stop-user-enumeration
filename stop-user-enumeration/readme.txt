@@ -16,7 +16,7 @@ Makes it harder for visitors to find your users' login names, and logs attempts 
 
 Stop User Enumeration makes it harder for visitors to find the login names of your users.
 
-Finding login names is often the first step of a password guessing attack. Tools such as WPScan try several ways to list the users of a WordPress site. This plugin closes the common ones for visitors who are not logged in, and logs the attempts. If you run fail2ban on your server, it can use that log to block the address at your firewall. You can use the plugin without fail2ban, for example on shared hosting.
+Finding login names is often the first step of a password guessing attack. Tools such as WPScan and ARTEX try several ways to list the users of a WordPress site. This plugin closes the common ones for visitors who are not logged in, and logs the attempts. If you run fail2ban on your server, it can use that log to block the address at your firewall. You can use the plugin without fail2ban, for example on shared hosting.
 
 = What it does =
 
