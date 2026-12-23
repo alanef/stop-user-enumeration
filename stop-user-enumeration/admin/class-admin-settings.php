@@ -152,9 +152,10 @@ class Admin_Settings extends Admin_Pages {
 							'stop-user-enumeration'
 						);
 						?>
-                        <a href="https://www.fail2ban.org" target="_blank">fail2ban</a></p><br>
+                        <a href="https://www.fail2ban.org" target="_blank">fail2ban</a>.
+						<?php esc_html_e( 'If your site is behind Cloudflare or another proxy, an iptables ban on your server will not stop visitors, so see the readme FAQ on fail2ban behind Cloudflare or another proxy.', 'stop-user-enumeration' ); ?></p><br>
                     <p>
-						<?php esc_html_e( 'Also note: It is very common for users to leave their Display Name and Nickname the same as their Username, in which case the Username is leaked by so many things. Best to check at least your admins don\'t do this', 'stop-user-enumeration' ); ?>
+						<?php esc_html_e( 'Also note: many users have a display name or nickname that is the same as their username, which shows the username in many places. The Usernames section below lists those users, with one-click fixes.', 'stop-user-enumeration' ); ?>
                     </p>
                 </td>
             </tr>

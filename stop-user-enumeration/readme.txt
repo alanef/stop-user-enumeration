@@ -109,11 +109,12 @@ The following hooks and filters are available for developers:
 * `stop_user_enumeration_cloudflare_ranges` - The Cloudflare address ranges from which the `CF-Connecting-IP` header is used (default: Cloudflare's published list)
 * `stop_user_enumeration_should_block` - Determine if a request should be blocked based on IP or other conditions (return false to allow the request)
 * `stop_user_enumeration_obvious_logins` - The list of easy-to-guess usernames (default: admin, administrator, root, webmaster, wordpress, the site title and the site's domain names)
+* `stop_user_enumeration_log_destination` - Where enumeration attempts are logged: `syslog`, `error_log` or `both` (default: syslog when a system log socket exists, otherwise error_log)
 * `stop_user_enumeration_user_exposure` - Which of a user's display name, nickname and author URL count as showing their username
 * `stop_user_enumeration_change_slug_on_create` - Return false to keep the WordPress author URL for new users (display names are still protected)
 
 **Actions:**
-* `stop_user_enumeration_attempt` - Triggered when user enumeration attempt is detected and logged (passes the IP address as parameter)
+* `stop_user_enumeration_attempt` - Triggered on every blocked enumeration attempt, whether or not logging is on (passes the IP address as parameter)
 * `stop_user_enumeration_author_slug_changed` - Fires after a user's author URL is changed (passes the user ID)
 
 Developers can use these hooks to connect the plugin to other tools, such as login limiting, block lists or a firewall.
@@ -124,7 +125,7 @@ A fail2ban config file, wordpress-userenum.conf is found in the plugin directory
 = What needs to go in the fail2ban jail.local?=
 An example jail.local is found in plugin directory stop-user-enumeration/fail2ban. If your server logs to the systemd journal and has no /var/log/auth.log (Debian 12 and later, for example), use the `backend = systemd` lines given in that file instead of `logpath`.
 = Where are attempts logged? =
-To the system log, in the auth facility, as "Attempted user enumeration from" followed by the address. If PHP's syslog function is not available, the plugin writes to the PHP error log instead, which the fail2ban filter does not read.
+To the system log, in the auth facility, as "Attempted user enumeration from" followed by the address. If the server has no system log socket, as in most Docker containers, or PHP's syslog function is not available, the plugin writes the same line to the PHP error log instead, which in a container usually reaches the container's log. The fail2ban filter reads only the system log. Developers can choose the destination with the `stop_user_enumeration_log_destination` filter (`syslog`, `error_log` or `both`).
 = I use fail2ban and my site is behind a proxy or load balancer =
 The plugin logs the address that connects to your server. Cloudflare is recognised automatically. For any other proxy or load balancer, add its addresses with the `stop_user_enumeration_trusted_proxies` filter, for example `add_filter( 'stop_user_enumeration_trusted_proxies', function () { return array( '10.0.0.0/8' ); } );`, so the visitor's own address is logged.
 = I use fail2ban and my site is behind Cloudflare or another proxy or CDN =

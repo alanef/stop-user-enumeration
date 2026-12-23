@@ -109,40 +109,70 @@ class FrontEnd {
 	}
 
 	/**
-	 * Logs an attempted user enumeration to the system log or a fallback logging mechanism.
+	 * Handles an attempted user enumeration: fires the attempt action and, when logging is on, logs it.
 	 *
-	 * This method retrieves the IP address of the request and logs an attempted user enumeration
-	 * if logging is enabled in the plugin options. It first checks if the `syslog` function is available
-	 * and uses it to log the message. If `syslog` is not available, it falls back to using `error_log`.
+	 * The line goes to the system log when a syslog socket exists, otherwise to the PHP error log
+	 * (containers often have no /dev/log, where syslog() silently drops the message).
+	 * The line text is fixed so existing fail2ban filters keep matching.
 	 *
 	 * @return void
 	 */
 	private function sue_log() {
-		// Get the IP address of the request
 		$ip = $this->get_ip();
 
-		// Check if the IP address is valid and logging is enabled in the plugin options
-		if ( false !== $ip && 'on' === Core::sue_get_option( 'log_auth', 'off' ) ) {
-
-			// Check if the syslog function is available
-			if ( function_exists( 'syslog' ) ) {
-				// Open a connection to the system logger
-				\openlog( 'wordpress(' . ( isset( $_SERVER['HTTP_HOST'] ) ? esc_html( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) ) : '' ) . ')', LOG_NDELAY | LOG_PID, LOG_AUTH );
-
-				// Log the attempted user enumeration
-				\syslog( LOG_INFO, "Attempted user enumeration from " . esc_html( $ip ) );
-
-				// Close the connection to the system logger
-				\closelog();
-			} else {
-				// Fallback logging mechanism using error_log
-				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- fall back logging
-				error_log( "Attempted user enumeration from " . esc_html( $ip ) );
-			}
-
-			// Action hook for add-ons to process enumeration attempts (limit login, blocklists, etc.)
-			do_action( 'stop_user_enumeration_attempt', $ip );
+		if ( false === $ip ) {
+			return;
 		}
+
+		if ( 'on' === Core::sue_get_option( 'log_auth', 'off' ) ) {
+			$message     = 'Attempted user enumeration from ' . esc_html( $ip );
+			$destination = $this->log_destination();
+
+			if ( 'syslog' === $destination || 'both' === $destination ) {
+				\openlog( 'wordpress(' . ( isset( $_SERVER['HTTP_HOST'] ) ? esc_html( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) ) : '' ) . ')', LOG_NDELAY | LOG_PID, LOG_AUTH );
+				\syslog( LOG_INFO, $message );
+				\closelog();
+			}
+			if ( 'error_log' === $destination || 'both' === $destination ) {
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- the log fail2ban or the container reads
+				error_log( $message );
+			}
+		}
+
+		// Action hook for add-ons to process enumeration attempts (limit login, blocklists, etc.), whatever the log setting.
+		do_action( 'stop_user_enumeration_attempt', $ip );
+	}
+
+	/**
+	 * Works out where the enumeration log line goes.
+	 *
+	 * @return string 'syslog', 'error_log' or 'both'.
+	 */
+	private function log_destination() {
+		$detected = 'error_log';
+		if ( function_exists( 'syslog' ) ) {
+			/**
+			 * Filters the syslog socket paths checked before using syslog().
+			 *
+			 * @param string[] $sockets Socket paths.
+			 */
+			$sockets = (array) apply_filters( 'stop_user_enumeration_syslog_sockets', array( '/dev/log', '/var/run/syslog' ) );
+			foreach ( $sockets as $socket ) {
+				if ( is_string( $socket ) && '' !== $socket && file_exists( $socket ) ) {
+					$detected = 'syslog';
+					break;
+				}
+			}
+		}
+
+		/**
+		 * Filters where the enumeration log line goes: 'syslog', 'error_log' or 'both'.
+		 *
+		 * @param string $detected The destination found automatically.
+		 */
+		$destination = apply_filters( 'stop_user_enumeration_log_destination', $detected );
+
+		return in_array( $destination, array( 'syslog', 'error_log', 'both' ), true ) ? $destination : $detected;
 	}
 
 	/**

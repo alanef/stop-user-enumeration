@@ -1,5 +1,8 @@
 == Changelog ==
 = Unreleased =
+* Fixed: enumeration attempts are now logged on servers without a system log socket, such as Docker containers
+* Fixed: the stop_user_enumeration_attempt action now fires whether or not logging is turned on
+* Changed: the settings page points to the Usernames section and to the Cloudflare FAQ
 * Changed: the example fail2ban jail bans for 1 hour instead of 7 days, because one address can be shared by many people
 * Fixed: the fail2ban filter also matches when fail2ban reads the systemd journal (backend = systemd)
 * Added: a Usernames section in settings listing users whose display name, nickname or author URL shows their username, or whose username is easy to guess, with one-click fixes
