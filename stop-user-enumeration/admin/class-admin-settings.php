@@ -347,7 +347,8 @@ class Admin_Settings extends Admin_Pages {
 			echo '<li>' . esc_html( $step ) . '</li>';
 		}
 		echo '</ol><p>' . esc_html__( 'Only posts and pages move to the new user. Things other plugins store against the old user, such as shop orders, form entries, course progress or two-factor settings, do not. Check those before deleting a user who is a customer or a member. On Multisite, deleting from the network removes the user from every site.', 'stop-user-enumeration' ) . '</p>';
-		echo '<p>' . esc_html__( 'An easy username matters most with a weak password. Whatever the username, give every user a strong password.', 'stop-user-enumeration' ) . '</p></details>';
+		echo '<p>' . esc_html__( 'An easy username matters most with a weak password. Whatever the username, give every user a strong password.', 'stop-user-enumeration' ) . '</p>';
+		echo '<p><a href="' . esc_url( 'https://fullworksplugins.com/docs/stop-user-enumeration/usage-stop-user-enumeration/how-to-replace-a-user-with-an-easy-to-guess-username/' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Read the full guide, with screenshots', 'stop-user-enumeration' ) . '</a></p></details>';
 	}
 
 	/**

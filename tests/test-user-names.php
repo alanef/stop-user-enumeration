@@ -446,6 +446,7 @@ class Test_User_Names extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'id="sue-replace-user"', $html );
 		$this->assertStringContainsString( 'Attribute all content to', $html );
 		$this->assertStringContainsString( 'strong password', $html );
+		$this->assertStringContainsString( 'href="https://fullworksplugins.com/docs/stop-user-enumeration/usage-stop-user-enumeration/how-to-replace-a-user-with-an-easy-to-guess-username/"', $html );
 		$this->assertMatchesRegularExpression( '/<td>admin2<\/td>.*?href="#sue-replace-user"/s', $html );
 	}
 
