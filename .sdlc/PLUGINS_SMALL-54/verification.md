@@ -104,4 +104,6 @@ Date: 2026-12-09
 | 53e2813 | docs: changelog for the shorter ban | changelog |
 | cce054b | chore: sync boilerplate release tooling (be1f449) | managed tooling only |
 
-Release gate on b5649ec (develop head): PHPUnit 95 OK on PHP 8.4.29 and 7.4.33; surfaces 25/25 anon+admin on 8.4.29 and 7.4.33 with debug.log clean (runner control: a planted E_USER_WARNING failed 8/8 admin pages); composer check exit 0; Plugin Check CI success; WordPress 7.2, Tested up to 7.2.
+Release gate on b5649ec, re-run on 9f8321b after the replace-user help (26/26 surfaces on 7.4.33 and 8.4.29, 97 tests on both, composer check exit 0): PHPUnit 95 OK on PHP 8.4.29 and 7.4.33; surfaces 25/25 anon+admin on 8.4.29 and 7.4.33 with debug.log clean (runner control: a planted E_USER_WARNING failed 8/8 admin pages); composer check exit 0; Plugin Check CI success; WordPress 7.2, Tested up to 7.2.
+
+| 9f8321b | feat: Usernames section explains how to replace a user | admin settings text + How to replace link on easy-to-guess rows. Seen red: box test failed on "Usernames cannot be changed" (old text present); negative control (no link on exposed-only rows) passed on old code as designed. Mutations caught: link on every row (1 failed), help block not rendered (1 failed), link never shown (1 failed) |
