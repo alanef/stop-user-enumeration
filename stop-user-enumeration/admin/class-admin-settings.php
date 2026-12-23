@@ -331,6 +331,26 @@ class Admin_Settings extends Admin_Pages {
 	}
 
 	/**
+	 * Steps for replacing a user whose username is easy to guess, using WordPress's own screens.
+	 *
+	 * @return void
+	 */
+	private function replace_user_help() {
+		$steps = array(
+			__( 'Go to Users, Add User. Choose a username that is not a name, the site name or the start of the email address. Give it the same role as the old user and a strong password. WordPress needs a different email address, so use another address you receive, for example yourname+new@example.com if your email provider supports that.', 'stop-user-enumeration' ),
+			__( 'Log out, then log in as the new user to check it works. If you are replacing your own account, do the rest as the new user.', 'stop-user-enumeration' ),
+			__( 'Go to Users, find the old user and choose Delete. Under "Attribute all content to", pick the new user, then confirm. Posts and pages move to the new user.', 'stop-user-enumeration' ),
+			__( 'Edit the new user and change the email address to the old one if you want it back. For your own account WordPress emails a link to confirm the change.', 'stop-user-enumeration' ),
+		);
+		echo '<details id="sue-replace-user"><summary>' . esc_html__( 'How to replace a user whose username is easy to guess', 'stop-user-enumeration' ) . '</summary><ol>';
+		foreach ( $steps as $step ) {
+			echo '<li>' . esc_html( $step ) . '</li>';
+		}
+		echo '</ol><p>' . esc_html__( 'Only posts and pages move to the new user. Things other plugins store against the old user, such as shop orders, form entries, course progress or two-factor settings, do not. Check those before deleting a user who is a customer or a member. On Multisite, deleting from the network removes the user from every site.', 'stop-user-enumeration' ) . '</p>';
+		echo '<p>' . esc_html__( 'An easy username matters most with a weak password. Whatever the username, give every user a strong password.', 'stop-user-enumeration' ) . '</p></details>';
+	}
+
+	/**
 	 * Users whose public names show their username, or whose username is easy to guess.
 	 * Links only: this box sits inside the settings form.
 	 *
@@ -353,7 +373,7 @@ class Admin_Settings extends Admin_Pages {
 		if ( ! $scan['rows'] ) {
 			echo '<p>' . esc_html__( 'No user has a display name, nickname or author URL that shows their username, and no username is easy to guess.', 'stop-user-enumeration' ) . '</p>';
 		} else {
-			echo '<p>' . esc_html__( 'These users show their username publicly, or have a username that is easy to guess. Usernames cannot be changed, but names and author URLs can.', 'stop-user-enumeration' ) . '</p>';
+			echo '<p>' . esc_html__( 'These users show their username publicly, or have a username that is easy to guess. Names and author URLs can be changed here. WordPress cannot change a username, but you can replace the user with a new one.', 'stop-user-enumeration' ) . '</p>';
 			echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Username', 'stop-user-enumeration' ) . '</th><th>' . esc_html__( 'Shown in', 'stop-user-enumeration' ) . '</th><th>' . esc_html__( 'Easy to guess', 'stop-user-enumeration' ) . '</th><th>' . esc_html__( 'Actions', 'stop-user-enumeration' ) . '</th></tr></thead><tbody>';
 			foreach ( $scan['rows'] as $row ) {
 				$user  = $row['user'];
@@ -371,12 +391,16 @@ class Admin_Settings extends Admin_Pages {
 						$links[] = '<a href="' . esc_url( User_Names::fix_url( $user->ID, 'slug' ) ) . '" onclick="return confirm(\'' . esc_js( User_Names::slug_warning() ) . '\');">' . esc_html__( 'Change author URL', 'stop-user-enumeration' ) . '</a>';
 					}
 				}
+				if ( $row['obvious'] ) {
+					$links[] = '<a href="#sue-replace-user">' . esc_html__( 'How to replace', 'stop-user-enumeration' ) . '</a>';
+				}
 				echo '<tr><td>' . esc_html( $user->user_login ) . '</td><td>' . esc_html( implode( ', ', $shown ) ) . '</td><td>' . ( $row['obvious'] ? esc_html__( 'Yes', 'stop-user-enumeration' ) : '' ) . '</td><td>';
 				// Each link is built from esc_url, esc_js and esc_html above; kses would strip the confirm.
 				echo implode( ' | ', $links ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 				echo '</td></tr>';
 			}
 			echo '</tbody></table>';
+			$this->replace_user_help();
 		}
 		if ( $scan['checked'] < $scan['total'] ) {
 			echo '<p>' . esc_html(

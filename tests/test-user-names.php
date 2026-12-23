@@ -430,4 +430,33 @@ class Test_User_Names extends WP_UnitTestCase {
 	public function test_usernames_box_quiet_about_classes_when_on() {
 		$this->assertStringNotContainsString( 'Remove author names from page classes', $this->usernames_box_html() );
 	}
+
+	public function test_usernames_box_explains_how_to_replace_a_user() {
+		self::factory()->user->create( array( 'user_login' => 'admin2', 'user_email' => 'admin2@example.org', 'display_name' => 'Kq Person' ) );
+		add_filter(
+			'stop_user_enumeration_obvious_logins',
+			function ( $list ) {
+				$list[] = 'admin2';
+				return $list;
+			}
+		);
+		$html = $this->usernames_box_html();
+		remove_all_filters( 'stop_user_enumeration_obvious_logins' );
+		$this->assertStringNotContainsString( 'Usernames cannot be changed', $html );
+		$this->assertStringContainsString( 'id="sue-replace-user"', $html );
+		$this->assertStringContainsString( 'Attribute all content to', $html );
+		$this->assertStringContainsString( 'strong password', $html );
+		$this->assertMatchesRegularExpression( '/<td>admin2<\/td>.*?href="#sue-replace-user"/s', $html );
+	}
+
+	public function test_replace_link_only_on_easy_to_guess_rows() {
+		global $wpdb;
+		$id = self::factory()->user->create( array( 'user_login' => 'zqxshown', 'user_email' => 'other-zq@example.org' ) );
+		// Set after creation: the plugin hides the login from new users' names.
+		$wpdb->update( $wpdb->users, array( 'display_name' => 'zqxshown' ), array( 'ID' => $id ) );
+		clean_user_cache( $id );
+		$html = $this->usernames_box_html();
+		$this->assertMatchesRegularExpression( '/<td>zqxshown<\/td>/', $html );
+		$this->assertDoesNotMatchRegularExpression( '/<td>zqxshown<\/td>(?:(?!<\/tr>).)*href="#sue-replace-user"/s', $html );
+	}
 }
