@@ -122,7 +122,9 @@ No, but fail2ban will allow you to block IP addresses at your VPS / Dedicated se
 = What is the fail2ban config?=
 A fail2ban config file, wordpress-userenum.conf is found in the plugin directory stop-user-enumeration/fail2ban/filter.d
 = What needs to go in the fail2ban jail.local?=
-An example jail.local is found in plugin directory stop-user-enumeration/fail2ban
+An example jail.local is found in plugin directory stop-user-enumeration/fail2ban. If your server logs to the systemd journal and has no /var/log/auth.log (Debian 12 and later, for example), use the `backend = systemd` lines given in that file instead of `logpath`.
+= Where are attempts logged? =
+To the system log, in the auth facility, as "Attempted user enumeration from" followed by the address. If PHP's syslog function is not available, the plugin writes to the PHP error log instead, which the fail2ban filter does not read.
 = I use fail2ban and my site is behind a proxy or load balancer =
 The plugin logs the address that connects to your server. Cloudflare is recognised automatically. For any other proxy or load balancer, add its addresses with the `stop_user_enumeration_trusted_proxies` filter, for example `add_filter( 'stop_user_enumeration_trusted_proxies', function () { return array( '10.0.0.0/8' ); } );`, so the visitor's own address is logged.
 = How can I report security bugs? =
