@@ -89,3 +89,19 @@ No out-of-range commits. The evidence commit that follows changes only `.sdlc/`.
 ---
 Verified by: AI Assistant
 Date: 2026-12-09
+
+## Addendum, 2026-12-23: commits after the verified range (c10d316)
+
+| SHA | Subject | What it touches, and how it was checked |
+|-----|---------|------|
+| c29c3dd | docs: evidence covers upgrade defaults | evidence only |
+| 2a8ec4b | docs: readme states what the plugin does and does not do | readme; class-user-names.php gains a phpcs:disable/enable comment pair only (no code change); composer check exit 0 |
+| 6945b68 | docs: readme names ARTEX alongside WPScan | readme (Alan's wording) |
+| e08d83b | docs: readme fail2ban FAQ grammar | readme |
+| bb218c2 | fix: fail2ban filter matches journal lines | filter.d `_daemon` regex, jail.local comments, readme. Tested with real fail2ban 1.1.0 and 0.11.2: file mode 3/3 plugin lines matched and 1 unrelated missed; journal mode (PHP syslog() into journald) 2/2 matched, decoy from another program missed; old filter matched 0 in journal mode. `fail2ban-client -t` OK for the jail as shipped and with the systemd lines on |
+| 9d16840 | docs: readme fail2ban behind Cloudflare | readme, wording agreed with HOSTING Manager |
+| 5a80dc2 | docs: example jail bans 1 hour | jail.local bantime; `fail2ban-client -t` OK |
+| 53e2813 | docs: changelog for the shorter ban | changelog |
+| cce054b | chore: sync boilerplate release tooling (be1f449) | managed tooling only |
+
+Release gate on b5649ec (develop head): PHPUnit 95 OK on PHP 8.4.29 and 7.4.33; surfaces 25/25 anon+admin on 8.4.29 and 7.4.33 with debug.log clean (runner control: a planted E_USER_WARNING failed 8/8 admin pages); composer check exit 0; Plugin Check CI success; WordPress 7.2, Tested up to 7.2.
