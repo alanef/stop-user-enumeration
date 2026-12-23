@@ -120,7 +120,7 @@ Developers can use these hooks to connect the plugin to other tools, such as log
 = Do I need fail2ban for this to work? =
 No, but fail2ban will allow you to block IP addresses at your VPS / Dedicated server firewall that attempt user enumeration.
 = What is the fail2ban config?=
-An fail2ban config file, wordpress-userenum.conf is found in the plugin directory stop-user-enumeration/fail2ban/filter.d
+A fail2ban config file, wordpress-userenum.conf is found in the plugin directory stop-user-enumeration/fail2ban/filter.d
 = What needs to go in the fail2ban jail.local?=
 An example jail.local is found in plugin directory stop-user-enumeration/fail2ban
 = I use fail2ban and my site is behind a proxy or load balancer =
