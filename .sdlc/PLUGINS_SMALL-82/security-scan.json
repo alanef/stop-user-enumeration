@@ -1,0 +1,15 @@
+{
+  "issue_id": "PLUGINS_SMALL-82",
+  "scan_date": "2026-12-23T08:30:00Z",
+  "scanned_by": "AI Assistant",
+  "commit_range": "b12b16f..b12b16f",
+  "files_analyzed": ["stop-user-enumeration/frontend/class-frontend.php", "stop-user-enumeration/admin/class-admin-settings.php", "stop-user-enumeration/readme.txt", "stop-user-enumeration/changelog.txt", "tests/test-enumeration-log.php"],
+  "findings": [
+    {"severity": "Info", "category": "A09: Logging", "file": "stop-user-enumeration/frontend/class-frontend.php", "description": "Log line content is the resolved IP passed through esc_html, as before; no request data beyond the IP and the existing sanitised HTTP_HOST tag is logged.", "recommendation": "None"},
+    {"severity": "Info", "category": "A05: Misconfiguration", "file": "stop-user-enumeration/frontend/class-frontend.php", "description": "Filters (destination, socket list) are developer-only; an unknown destination falls back to the detected one, so a bad filter cannot silence logging.", "recommendation": "None"}
+  ],
+  "summary": {"critical": 0, "high": 0, "medium": 0, "low": 0, "info": 2, "total": 2},
+  "recommendation": "PASS",
+  "blocking_issues": [],
+  "notes": "Logging destination and action placement only; settings text uses esc_html_e. Sweep for log injection is UNVALIDATED (no previous fix of that class to take a control from); the only logged values are esc_html'd IP from Client_IP::resolve and the sanitised host, unchanged from before."
+}
