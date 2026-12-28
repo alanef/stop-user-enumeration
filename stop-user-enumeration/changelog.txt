@@ -1,5 +1,5 @@
 == Changelog ==
-= Unreleased =
+= 1.9.0 =
 * Added: the Usernames section explains how to replace a user whose username is easy to guess, with a How to replace link on those users and a link to the full guide
 * Fixed: enumeration attempts are now logged on servers without a system log socket, such as Docker containers
 * Fixed: the stop_user_enumeration_attempt action now fires whether or not logging is turned on
